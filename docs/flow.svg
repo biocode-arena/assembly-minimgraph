@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1659" viewBox="0 0 480 1659" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How MinimGraph works</title>
+<desc id="figure-description">MinimGraph, assembly: 14 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1658" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">MinimGraph</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">assembly · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="483" width="464" height="125" fill="#edf2f3" rx="6" data-loop="0"/>
+<rect x="8" y="628" width="464" height="479" fill="#edf2f3" rx="6" data-loop="1"/>
+<path d="M240,222 V234 H124 V246" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,222 V234 H356 V246" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M124,350 V362 H240 V374" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M356,350 V362 H240 V374" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,463 V511" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,600 V656" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,745 V757 H124 V769" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,745 V757 H356 V769" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M124,873 V885 H240 V897" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M356,873 V885 H240 V897" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,986 V1010" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1099 V1131" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1238 V1262" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1351 V1375" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1461 V1485" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1571 V1595" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="manifest"/>
+<rect x="34" y="489" width="131.899" height="16" fill="#edf2f3"/>
+<path d="M27,494 A6,6 0 1,0 28,499 M27,494 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="500.96" font-size="11" fill="#56657a">2 marker-repair passes</text>
+<rect x="34" y="634" width="193.904" height="16" fill="#edf2f3"/>
+<path d="M27,639 A6,6 0 1,0 28,644 M27,639 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="645.96" font-size="11" fill="#56657a">6 short-read or 4 long-read passes</text>
+<g data-stage="load">
+<rect x="16" y="136" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Load reads by technology</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Pool files; last tech: illumina=short, else long. Trim/merge short</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">reads; cap long reads at 18 Gbp.</text>
+<text x="28" y="206.96" font-size="11" fill="#56657a">Drops: reads &lt;25/400 bp (short/long)</text>
+</g>
+<g data-stage="correct">
+<rect x="16" y="246" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="265.96" font-size="11" fill="#56657a" font-weight="600">Read error handling · If short</text>
+<text x="28" y="288.04" font-size="14" fill="#202c3a" font-weight="600">Correct read bases</text>
+<text x="28" y="308.32" font-size="12" fill="#56657a">Use 21-mer counts; change a</text>
+<text x="28" y="323.32" font-size="12" fill="#56657a">base only for one supported</text>
+<text x="28" y="338.32" font-size="12" fill="#56657a">alternative.</text>
+</g>
+<g data-stage="compress">
+<rect x="248" y="246" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="260" y="265.96" font-size="11" fill="#56657a" font-weight="600">Read error handling · If long</text>
+<text x="260" y="288.04" font-size="14" fill="#202c3a" font-weight="600">Compress and sample</text>
+<text x="260" y="308.32" font-size="12" fill="#56657a">Compress base runs;</text>
+<text x="260" y="323.32" font-size="12" fill="#56657a">hash-sample canonical 19-mers</text>
+<text x="260" y="338.32" font-size="12" fill="#56657a">at 1/50.</text>
+</g>
+<g data-stage="marker_filter">
+<rect x="16" y="374" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="393.96" font-size="11" fill="#56657a" font-weight="600">Coverage model · If long reads</text>
+<text x="28" y="416.04" font-size="14" fill="#202c3a" font-weight="600">Select supported markers</text>
+<text x="28" y="436.32" font-size="12" fill="#56657a">Keep global marker counts at least max(2, min(3, floor(median/14)));</text>
+<text x="28" y="451.32" font-size="12" fill="#56657a">compute the median within each read.</text>
+</g>
+<g data-stage="heal">
+<rect x="16" y="511" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="530.96" font-size="11" fill="#56657a" font-weight="600">If long reads</text>
+<text x="28" y="553.04" font-size="14" fill="#202c3a" font-weight="600">Repair marker paths</text>
+<text x="28" y="573.32" font-size="12" fill="#56657a">Use transition counts and raw-coordinate distances to delete, replace</text>
+<text x="28" y="588.32" font-size="12" fill="#56657a">or insert markers.</text>
+</g>
+<g data-stage="solid">
+<rect x="16" y="656" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="675.96" font-size="11" fill="#56657a" font-weight="600">Read error handling</text>
+<text x="28" y="698.04" font-size="14" fill="#202c3a" font-weight="600">Select supported graph words</text>
+<text x="28" y="718.32" font-size="12" fill="#56657a">Keep count ≥2 or prior support; long tuples need a read hit; rescue</text>
+<text x="28" y="733.32" font-size="12" fill="#56657a">short-read gaps at k=21,31.</text>
+</g>
+<g data-stage="base_graph">
+<rect x="16" y="769" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="788.96" font-size="11" fill="#56657a" font-weight="600">Graph model · If short reads</text>
+<text x="28" y="811.04" font-size="14" fill="#202c3a" font-weight="600">Link base k-mers</text>
+<text x="28" y="831.32" font-size="12" fill="#56657a">Build de Bruijn graphs at</text>
+<text x="28" y="846.32" font-size="12" fill="#56657a">k=21,31,47,63,85,107; reuse</text>
+<text x="28" y="861.32" font-size="12" fill="#56657a">prior paths.</text>
+</g>
+<g data-stage="marker_graph">
+<rect x="248" y="769" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="260" y="788.96" font-size="11" fill="#56657a" font-weight="600">If long reads</text>
+<text x="260" y="811.04" font-size="14" fill="#202c3a" font-weight="600">Link marker tuples</text>
+<text x="260" y="831.32" font-size="12" fill="#56657a">Build de Bruijn graphs of 3,5,7,9</text>
+<text x="260" y="846.32" font-size="12" fill="#56657a">markers; link exact tuple</text>
+<text x="260" y="861.32" font-size="12" fill="#56657a">overlaps.</text>
+</g>
+<g data-stage="simplify">
+<rect x="16" y="897" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="916.96" font-size="11" fill="#56657a" font-weight="600">Graph simplification</text>
+<text x="28" y="939.04" font-size="14" fill="#202c3a" font-weight="600">Simplify graph branches</text>
+<text x="28" y="959.32" font-size="12" fill="#56657a">Use up to 3 tip/bubble rounds; prune weak bridges (short) or</text>
+<text x="28" y="974.32" font-size="12" fill="#56657a">neighbours (long) by local support.</text>
+</g>
+<g data-stage="paths">
+<rect x="16" y="1010" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1029.96" font-size="11" fill="#56657a" font-weight="600">Repeat and path resolution</text>
+<text x="28" y="1052.04" font-size="14" fill="#202c3a" font-weight="600">Extract non-branching paths</text>
+<text x="28" y="1072.32" font-size="12" fill="#56657a">Walk unique in/out edges; trim final short-read cycles by k−1 if</text>
+<text x="28" y="1087.32" font-size="12" fill="#56657a">≥500 bp remain.</text>
+</g>
+<g data-stage="slices">
+<rect x="16" y="1131" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1150.96" font-size="11" fill="#56657a" font-weight="600">If long reads</text>
+<text x="28" y="1173.04" font-size="14" fill="#202c3a" font-weight="600">Gather interval read slices</text>
+<text x="28" y="1193.32" font-size="12" fill="#56657a">Trim shared marker triples; gather slices using 4-, then 3-, then</text>
+<text x="28" y="1208.32" font-size="12" fill="#56657a">2-marker contexts.</text>
+<text x="28" y="1222.96" font-size="11" fill="#56657a">Drops: redundant or short marker paths</text>
+</g>
+<g data-stage="consensus">
+<rect x="16" y="1262" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1281.96" font-size="11" fill="#56657a" font-weight="600">Consensus and polishing · If long reads</text>
+<text x="28" y="1304.04" font-size="14" fill="#202c3a" font-weight="600">Call interval consensus</text>
+<text x="28" y="1324.32" font-size="12" fill="#56657a">Banded global alignment; base plurality, majority indels and run</text>
+<text x="28" y="1339.32" font-size="12" fill="#56657a">lengths. Join intervals; omit missing ones.</text>
+</g>
+<g data-stage="trim">
+<rect x="16" y="1375" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1396.04" font-size="14" fill="#202c3a" font-weight="600">Trim terminal repeats</text>
+<text x="28" y="1416.32" font-size="12" fill="#56657a">Trim inverted repeats in 260-bp end windows (14-/11-mer tests), then</text>
+<text x="28" y="1431.32" font-size="12" fill="#56657a">exact end repeats of ≥25 bp.</text>
+<text x="28" y="1445.96" font-size="11" fill="#56657a">Drops: terminal inverted/exact repeats</text>
+</g>
+<g data-stage="output">
+<rect x="16" y="1485" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1506.04" font-size="14" fill="#202c3a" font-weight="600">Filter and write contigs</text>
+<text x="28" y="1526.32" font-size="12" fill="#56657a">Scan longest first; reject &gt;80 % seen 31-mers, trim shared ends, keep</text>
+<text x="28" y="1541.32" font-size="12" fill="#56657a">≥500 bp and write FASTA.</text>
+<text x="28" y="1555.96" font-size="11" fill="#56657a">Drops: contigs &lt;500 bp or &gt;80 % shared</text>
+</g>
+<g data-input="manifest">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Read manifest</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV: sample, tech, FASTQ paths</text>
+</g>
+<g>
+<rect x="16" y="1595" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1615.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="240" y="1632.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA; at least 500 bp</text>
+</g>
+</svg>

@@ -1,0 +1,853 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "MinimGraph",
+  "category": "assembly",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "src/main.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "manifest",
+      "label": "Read manifest",
+      "format": "TSV: sample, tech, FASTQ paths",
+      "read": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "load",
+      "title": "Load reads by technology",
+      "detail": "Pool files; last tech: illumina=short, else long. Trim/merge short reads; cap long reads at 18 Gbp.",
+      "methods": [],
+      "condition": null,
+      "drops": "reads <25/400 bp (short/long)",
+      "reads": [
+        "manifest"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            7,
+            7
+          ],
+          "snippet": "exec \"$SCRIPT_DIR/assembler\" \"$@\""
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3424,
+            3424
+          ],
+          "snippet": "std::ifstream in(manifest_path);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3447,
+            3453
+          ],
+          "snippet": "input_files.push_back(fp.string());"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3464,
+            3467
+          ],
+          "snippet": "if (tech == \"illumina\") {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1805,
+            1812
+          ],
+          "snippet": "load_paired_fastq(files[i], files[i + 1], store);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            413,
+            423
+          ],
+          "snippet": "trim_adapter_single(m_seq, m_qual);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            445,
+            446
+          ],
+          "snippet": "if (seq.size() >= 25) store.append_encoded(seq, qual);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3374,
+            3390
+          ],
+          "snippet": "if (total_bp + seq.size() > MAX_TOTAL_BP) break;"
+        }
+      ]
+    },
+    {
+      "id": "correct",
+      "title": "Correct read bases",
+      "detail": "Use 21-mer counts; change a base only for one supported alternative.",
+      "methods": [
+        "read_error_handling/kmer_based_correction/kmer_spectrum_correction"
+      ],
+      "condition": "If short",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            680,
+            680
+          ],
+          "snippet": "const int K = 21;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            844,
+            853
+          ],
+          "snippet": "uint16_t min_req = std::max<uint16_t>(2, prev_c / 4);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            881,
+            882
+          ],
+          "snippet": "if (valid_alts == 1 && best_alt != -1) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1816,
+            1816
+          ],
+          "snippet": "error_correct_reads(store, num_threads);"
+        }
+      ]
+    },
+    {
+      "id": "compress",
+      "title": "Compress and sample",
+      "detail": "Compress base runs; hash-sample canonical 19-mers at 1/50.",
+      "methods": [
+        "read_error_handling/error_mode_avoidance/homopolymer_compression"
+      ],
+      "condition": "If long",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1943,
+            1945
+          ],
+          "snippet": "constexpr uint64_t HASH_THRESH = UINT64_MAX / 50ULL;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1967,
+            1982
+          ],
+          "snippet": "if (b != prev_b) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1975,
+            1982
+          ],
+          "snippet": "if (mix64_min(canon) <= HASH_THRESH) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3399,
+            3399
+          ],
+          "snippet": "extract_read_minimizers(store, raw_mins, num_threads);"
+        }
+      ]
+    },
+    {
+      "id": "marker_filter",
+      "title": "Select supported markers",
+      "detail": "Keep global marker counts at least max(2, min(3, floor(median/14))); compute the median within each read.",
+      "methods": [
+        "coverage_model/abundance_adaptive_seeding/abundance_adaptive_kmer_selection"
+      ],
+      "condition": "If long reads",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2052,
+            2055
+          ],
+          "snippet": "uint32_t min_thr = std::max<uint32_t>(2, std::min<uint32_t>(3, med / 14));"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2057,
+            2063
+          ],
+          "snippet": "if (c >= min_thr) {"
+        }
+      ]
+    },
+    {
+      "id": "heal",
+      "title": "Repair marker paths",
+      "detail": "Use transition counts and raw-coordinate distances to delete, replace or insert markers.",
+      "methods": [],
+      "condition": "If long reads",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2082,
+            2082
+          ],
+          "snippet": "for (int pass = 0; pass < 2; ++pass) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2233,
+            2235
+          ],
+          "snippet": "if (c_path <= 1 && c_uw >= 5 &&"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2260,
+            2262
+          ],
+          "snippet": "next_v.push_back({best_alt | (1U << 31), pos_y});"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2275,
+            2282
+          ],
+          "snippet": "if (pos_w <= pos_u + 16 || pos_w - pos_u > 2000) continue;"
+        }
+      ]
+    },
+    {
+      "id": "solid",
+      "title": "Select supported graph words",
+      "detail": "Keep count ≥2 or prior support; long tuples need a read hit; rescue short-read gaps at k=21,31.",
+      "methods": [
+        "read_error_handling/kmer_based_correction/solid_kmer_filtering"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1178,
+            1180
+          ],
+          "snippet": "uint8_t prev = bloom.inc_and_get_prev(h);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1228,
+            1239
+          ],
+          "snippet": "if (total_cnt >= 2) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1264,
+            1265
+          ],
+          "snippet": "int max_mercy_run = std::max(4, k - 7);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1320,
+            1327
+          ],
+          "snippet": "if (cu <= 8 && cv <= 8) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1306,
+            1306
+          ],
+          "snippet": "rk[kp] = {c, nid, dir, (low_q_window == 0)};"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2499,
+            2506
+          ],
+          "snippet": "if (read_cnt >= 2 || ((fl & 1) && read_cnt >= 1)) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1819,
+            1820
+          ],
+          "snippet": "unitigs = run_k_step<1>(31, store, unitigs, num_threads, true, false);"
+        }
+      ]
+    },
+    {
+      "id": "base_graph",
+      "title": "Link base k-mers",
+      "detail": "Build de Bruijn graphs at k=21,31,47,63,85,107; reuse prior paths.",
+      "methods": [
+        "graph_model/de_bruijn_graph/iterative_multi_k_de_bruijn"
+      ],
+      "condition": "If short reads",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1252,
+            1261
+          ],
+          "snippet": "graph.compute_adjacency(num_threads);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1360,
+            1362
+          ],
+          "snippet": "graph.compute_adjacency(num_threads);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1116,
+            1133
+          ],
+          "snippet": "const std::string& seq = prev_unitigs[u].seq;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1819,
+            1824
+          ],
+          "snippet": "unitigs = run_k_step<4>(107, store, unitigs, num_threads, false, true);"
+        }
+      ]
+    },
+    {
+      "id": "marker_graph",
+      "title": "Link marker tuples",
+      "detail": "Build de Bruijn graphs of 3,5,7,9 markers; link exact tuple overlaps.",
+      "methods": [],
+      "condition": "If long reads",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2499,
+            2506
+          ],
+          "snippet": "if (read_cnt >= 2 || ((fl & 1) && read_cnt >= 1)) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2572,
+            2578
+          ],
+          "snippet": "if (nodes[u].get(j + 1, dir_u) != nodes[v].get(j, dir_v)) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3403,
+            3406
+          ],
+          "snippet": "unitigs = run_mdbg_step<9>(healed_mins, unitigs, num_threads, true);"
+        }
+      ]
+    },
+    {
+      "id": "simplify",
+      "title": "Simplify graph branches",
+      "detail": "Use up to 3 tip/bubble rounds; prune weak bridges (short) or neighbours (long) by local support.",
+      "methods": [
+        "graph_simplification/dead_end_and_bubble_removal/tip_removal",
+        "graph_simplification/dead_end_and_bubble_removal/bubble_removal",
+        "graph_simplification/coverage_guided_pruning/local_relative_coverage_pruning"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1442,
+            1451
+          ],
+          "snippet": "del.insert(del.end(), chain.begin(), chain.end());"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1535,
+            1539
+          ],
+          "snippet": "std::min(u_cov, end_cov) >= bp.avg_cov * 2.5f))) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1555,
+            1561
+          ],
+          "snippet": "del.insert(del.end(), paths[loser].internal_nodes.begin(), paths[loser].internal_nodes.end());"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1583,
+            1586
+          ],
+          "snippet": "size_t r1 = clip_tips_and_bridges(2 * k);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2591,
+            2601
+          ],
+          "snippet": "if (counts[v] * 10 <= counts[u] && counts[v] <= 3) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2610,
+            2611
+          ],
+          "snippet": "for (int iter = 0; iter < 3; ++iter) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2649,
+            2653
+          ],
+          "snippet": "for (uint32_t v : path) flags[v] |= 1;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2703,
+            2708
+          ],
+          "snippet": "if (bpaths[loser].avg_cov * 1.4f <= bpaths[winner].avg_cov || bpaths[loser].avg_cov <= 4.0f) {"
+        }
+      ]
+    },
+    {
+      "id": "paths",
+      "title": "Extract non-branching paths",
+      "detail": "Walk unique in/out edges; trim final short-read cycles by k−1 if ≥500 bp remain.",
+      "methods": [
+        "repeat_and_path_resolution/path_selection/unitig_extraction",
+        "repeat_and_path_resolution/structure_detection/circular_contig_detection"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1612,
+            1622
+          ],
+          "snippet": "if (graph.out_deg(cur) != 1) break;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1621,
+            1621
+          ],
+          "snippet": "if (graph.in_deg(nxt) != 1) break;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1644,
+            1645
+          ],
+          "snippet": "if (is_final_step && closed_cycle && (int)seq.size() >= 500 + (k - 1)) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2749,
+            2764
+          ],
+          "snippet": "if (in_nb.size() != 1) break;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2763,
+            2763
+          ],
+          "snippet": "if (is_final_step && utg.mins.size() < (size_t)(KM + 2) && utg.cov < 3.0f) continue;"
+        }
+      ]
+    },
+    {
+      "id": "slices",
+      "title": "Gather interval read slices",
+      "detail": "Trim shared marker triples; gather slices using 4-, then 3-, then 2-marker contexts.",
+      "methods": [],
+      "condition": "If long reads",
+      "drops": "redundant or short marker paths",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3039,
+            3039
+          ],
+          "snippet": "if (claimed_cnt * 2 > n3 && (n3 - claimed_cnt) < 6) continue;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3043,
+            3056
+          ],
+          "snippet": "if (end_idx <= start_idx + 6) continue;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3163,
+            3164
+          ],
+          "snippet": "scan_4mers(raw_mins, false);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3191,
+            3191
+          ],
+          "snippet": "if (int_slices[int_id].size() >= 5) continue;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3249,
+            3250
+          ],
+          "snippet": "scan_3mers(raw_mins, false);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3267,
+            3271
+          ],
+          "snippet": "if (int_slices[int_id].empty()) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3313,
+            3314
+          ],
+          "snippet": "scan_2mers(raw_mins, 5);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3344,
+            3345
+          ],
+          "snippet": "raw_strs.push_back(store.extract_slice(sr.read_id, start_p, end_p, sr.rc != 0));"
+        }
+      ]
+    },
+    {
+      "id": "consensus",
+      "title": "Call interval consensus",
+      "detail": "Banded global alignment; base plurality, majority indels and run lengths. Join intervals; omit missing ones.",
+      "methods": [
+        "consensus_and_polishing/read_pileup_consensus/pileup_majority_consensus"
+      ],
+      "condition": "If long reads",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2870,
+            2873
+          ],
+          "snippet": "int W = std::max(8, std::abs(N - M) + 5);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2888,
+            2890
+          ],
+          "snippet": "int sc_diag = dp[(i - 1) * cols + (j - 1)] + ((T[i - 1] == Q[j - 1]) ? 2 : -2);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2958,
+            2963
+          ],
+          "snippet": "if (del_votes[i] * 2 > valid_reads) continue;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2965,
+            2974
+          ],
+          "snippet": "uint8_t rlen = pick_run_len(run_vals[i][best_b], hpc_runs[r_best][i]);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3348,
+            3349
+          ],
+          "snippet": "seq += polish_interval_slices(raw_strs);"
+        }
+      ]
+    },
+    {
+      "id": "trim",
+      "title": "Trim terminal repeats",
+      "detail": "Trim inverted repeats in 260-bp end windows (14-/11-mer tests), then exact end repeats of ≥25 bp.",
+      "methods": [],
+      "condition": null,
+      "drops": "terminal inverted/exact repeats",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            960,
+            960
+          ],
+          "snippet": "const int WIN = 260;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            968,
+            968
+          ],
+          "snippet": "const int K1 = 14;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            994,
+            994
+          ],
+          "snippet": "const int K2 = 11;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1679,
+            1679
+          ],
+          "snippet": "trim_single_hairpin(u.seq, 200);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1683,
+            1686
+          ],
+          "snippet": "if (u.seq.compare(0, ovl, u.seq, L - ovl, ovl) == 0) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1826,
+            1826
+          ],
+          "snippet": "auto final_contigs = deduplicate_and_trim_contigs(unitigs, 107);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3362,
+            3362
+          ],
+          "snippet": "auto final_contigs = deduplicate_and_trim_contigs(base_unitigs, 63);"
+        }
+      ]
+    },
+    {
+      "id": "output",
+      "title": "Filter and write contigs",
+      "detail": "Scan longest first; reject >80 % seen 31-mers, trim shared ends, keep ≥500 bp and write FASTA.",
+      "methods": [],
+      "condition": null,
+      "drops": "contigs <500 bp or >80 % shared",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1695,
+            1700
+          ],
+          "snippet": "if (a.seq.size() != b.seq.size()) return a.seq.size() > b.seq.size();"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1759,
+            1759
+          ],
+          "snippet": "if (seen_cnt > nk * 0.80) continue;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1761,
+            1778
+          ],
+          "snippet": "if (L - trim_left - trim_right < 500) continue;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1781,
+            1787
+          ],
+          "snippet": "add_kmer((fw < rc) ? fw : rc);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            3470,
+            3473
+          ],
+          "snippet": "out << \">contig_\" << (i + 1) << \" len=\" << contigs[i].size() << \"\\n\";"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "load"
+    ],
+    [
+      "correct",
+      "compress"
+    ],
+    [
+      "marker_filter"
+    ],
+    [
+      "heal"
+    ],
+    [
+      "solid"
+    ],
+    [
+      "base_graph",
+      "marker_graph"
+    ],
+    [
+      "simplify"
+    ],
+    [
+      "paths"
+    ],
+    [
+      "slices"
+    ],
+    [
+      "consensus"
+    ],
+    [
+      "trim"
+    ],
+    [
+      "output"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 3,
+      "last_row": 3,
+      "label": "2 marker-repair passes"
+    },
+    {
+      "first_row": 4,
+      "last_row": 7,
+      "label": "6 short-read or 4 long-read passes"
+    }
+  ],
+  "bypass": [],
+  "outputs": [
+    {
+      "id": "contigs",
+      "label": "Contigs",
+      "format": "FASTA; at least 500 bp"
+    }
+  ]
+}

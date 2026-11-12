@@ -1,0 +1,28 @@
+{
+  "flow_has_accent_key": false,
+  "flow_stage_count": 14,
+  "flow_stage_titles": [
+    "Load reads by technology",
+    "Correct read bases",
+    "Compress and sample",
+    "Select supported markers",
+    "Repair marker paths",
+    "Select supported graph words",
+    "Link base k-mers",
+    "Link marker tuples",
+    "Simplify graph branches",
+    "Extract non-branching paths",
+    "Gather interval read slices",
+    "Call interval consensus",
+    "Trim terminal repeats",
+    "Filter and write contigs"
+  ],
+  "tool": "MinimGraph",
+  "category": "assembly",
+  "ontology_task": "assembly",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 35,
+  "tool_method_count": 11,
+  "ontology_outside_count": 0,
+  "ontology_alt": "MinimGraph ranks 6 of 23 in assembly (Combined 92.5, SOTA baseline 84.6). It uses 11 ontology methods; 0 are outside the reference library."
+}

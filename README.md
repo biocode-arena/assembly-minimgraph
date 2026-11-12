@@ -22,14 +22,12 @@ Rank 6 of 23 in the assembly Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How MinimGraph works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot.*
 
-For Illumina input, read pairs that overlap by at least 14 bp are merged, adapter sequences are trimmed, and unmerged mates are kept as independent reads.
-A 21-mer spectrum built with a counting Bloom filter corrects a base when the preceding 21-mer has count 3 or more, the next has count 0 (or at most one eighth of a count of 12 or more), and exactly one substitution restores solid 21-mers.
-The assembler builds de Bruijn graphs at k = 21, 31, 47, 63, 85 and 107, each seeded with the previous unitigs and keeping k-mers seen at least twice in reads, then runs up to three rounds of tip clipping (tips up to 2k) and bubble popping (paths up to 2k+20, at most max(3, length/12) mismatches, loser coverage at most max(2.3, 0.35 of the winner)).
-For non-Illumina input, reads under 400 bp are dropped and the total is capped at 18 Gbp.
-The tool selects homopolymer-compressed 19-mers whose hash falls below 1/50 of the hash range, drops minimizers below min(3, median/14) with a floor of 2, heals substitutions and spurious insertions over two passes, and builds minimizer-space graphs at 3, 5, 7 and 9 minimizers per node (tips up to 2*KM+2, bubbles up to 3*KM, three rounds).
-It spells each unitig interval from up to 19 read slices aligned in homopolymer-compressed space with banded Needleman-Wunsch (band max(8, length difference + 5)) and a per-column vote.
-Both paths trim hairpins and circular wrap-around overlaps, drop contigs under 500 bp, and remove contigs whose 31-mers are more than 80 percent covered by longer contigs.
-The Bloom filter size parameter rises from 2^28 to 2^30 above 500 Mbp of short reads, and all stages use std::thread with the thread count passed to run.sh.
+- Merges Illumina pairs overlapping by at least 14 bp, retaining unmerged mates as independent reads
+- Builds short-read graphs at k = 21, 31, 47, 63, 85 and 107, seeded with prior unitigs
+- Builds long-read graphs at 3, 5, 7 and 9 minimizers per node from sampled homopolymer-compressed 19-mers
+- Reconstructs long-read unitig intervals from up to 19 read slices using banded Needleman-Wunsch and per-column voting
+- Uses std::thread for all stages with the thread count passed to run.sh
+- Retains contigs of at least 500 bp unless more than 80 percent of their 31-mers are covered by longer contigs
 
 ## Design compared with established tools
 

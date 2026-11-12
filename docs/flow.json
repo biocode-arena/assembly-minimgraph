@@ -25,7 +25,7 @@
     {
       "id": "load",
       "title": "Load reads by technology",
-      "detail": "Pool files; last tech: illumina=short, else long. Trim/merge short reads; cap long reads at 18 Gbp.",
+      "detail": "Pool files; last row's technology: illumina=short, else long. Trim/merge short reads; long-read cap: 18 Gbp.",
       "methods": [],
       "condition": null,
       "drops": "reads <25/400 bp (short/long)",
@@ -147,7 +147,7 @@
     {
       "id": "compress",
       "title": "Compress and sample",
-      "detail": "Compress base runs; hash-sample canonical 19-mers at 1/50.",
+      "detail": "Compress base runs; hash-sample canonical 19-mers at 1/50 as markers.",
       "methods": [
         "read_error_handling/error_mode_avoidance/homopolymer_compression"
       ],
@@ -264,7 +264,7 @@
     {
       "id": "solid",
       "title": "Select supported graph words",
-      "detail": "Keep count ≥2 or prior support; long tuples need a read hit; rescue short-read gaps at k=21,31.",
+      "detail": "Keep count ≥2 or prior support; long-read tuples need a read hit; rescue short-read gaps at k=21,31.",
       "methods": [
         "read_error_handling/kmer_based_correction/solid_kmer_filtering"
       ],
